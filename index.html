@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi digital siswa kelas XII-2 SMA Negeri 1 Tahunan</title>
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #17a2b8;
+            --light-color: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--light-color);
+            color: #343a40;
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        nav {
+            background-color: #343a40;
+            padding: 10px;
+            text-align: center;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            margin: 0 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+            border-radius: 5px;
+        }
+
+        nav button:hover, nav button.active {
+            background-color: var(--secondary-color);
+        }
+
+        main {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 20px auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* LOGIN STYLES */
+        #login-page {
+            text-align: center;
+            padding: 50px;
+        }
+
+        #login-page input {
+            padding: 10px;
+            margin: 10px;
+            width: 80%;
+            max-width: 300px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        #login-page button {
+            background-color: var(--success-color);
+            color: white;
+            padding: 10px 30px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        /* INPUT ABSENSI STYLES */
+        .absensi-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .absensi-entry:last-child {
+            border-bottom: none;
+        }
+
+        .absensi-entry select {
+            padding: 5px;
+            margin-right: 10px;
+            border-radius: 4px;
+        }
+
+        .absensi-entry input[type="text"] {
+            padding: 5px;
+            flex-grow: 1;
+            margin-left: 10px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        #input-absensi-container button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+        
+        /* REKAP STYLES */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th, table td {
+            border: 1px solid #dee2e6;
+            padding: 8px;
+            text-align: center;
+        }
+
+        table th {
+            background-color: var(--info-color);
+            color: white;
+        }
+        
+        .alfa-highlight {
+            background-color: #f8d7da !important;
+            font-weight: bold;
+            animation: pulse 1s infinite alternate; /* Animasi Sederhana */
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.9; }
+            100% { opacity: 1; }
+        }
+
+        /* DASHBOARD WIDGETS */
+        #dashboard-widgets {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .widget {
+            flex: 1;
+            padding: 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .widget h5 {
+            margin-top: 0;
+            color: var(--secondary-color);
+        }
+
+        .widget-alfa { background-color: #f8d7da; color: var(--danger-color); }
+        .widget-total { background-color: #d1ecf1; color: var(--info-color); }
+        .widget-hadir { background-color: #d4edda; color: var(--success-color); }
+
+        .widget .value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+        
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Absensi digital siswa kelas XII-2 SMA Negeri 1 Tahunan</h1>
+    </header>
+
+    <div id="app">
+        
+        <div id="login-page">
+            <h2>🔐 Silakan Login</h2>
+            <input type="password" id="password-input" placeholder="Masukkan Password Sekretaris">
+            <button onclick="handleLogin()">MASUK</button>
+            <p id="login-message" style="color: var(--danger-color); margin-top: 10px;"></p>
+        </div>
+
+        <div id="main-app" style="display: none;">
+            <nav>
+                <button id="nav-dashboard" onclick="showView('dashboard')" class="active">Dashboard & Rekap</button>
+                <button id="nav-input" onclick="showView('input')">Input Absensi Harian</button>
+                <button id="nav-manage" onclick="showView('manage')">Manajemen Siswa</button>
+                <button id="nav-history" onclick="showView('history')">History Perubahan</button>
+                <button onclick="logout()">KELUAR</button>
+            </nav>
+
+            <main>
+                <section id="dashboard-view" class="view">
+                    <h3>📊 Dashboard & Rekap Bulanan</h3>
+                    <div id="dashboard-widgets">
+                        </div>
+                    
+                    <h4>Rekapitulasi Absensi</h4>
+                    <label for="rekap-month">Pilih Bulan Rekap:</label>
+                    <input type="month" id="rekap-month" onchange="generateRecap()">
+                    <button onclick="exportToCSV()" style="background-color: var(--info-color); margin-top: 10px;">Cetak Rekap (Export Spreadsheet)</button>
+                    
+                    <div id="rekap-container">
+                        </div>
+
+                    <div id="visual-rekap">
+                         <h4 style="color: var(--danger-color); margin-top: 30px;">⚠️ Hall of Shame (Alfa Terbanyak Bulan Ini)</h4>
+                        <ul id="alfa-shame-list" style="list-style: none; padding: 0;">
+                            </ul>
+                    </div>
+                </section>
+
+                <section id="input-view" class="view" style="display: none;">
+                    <h3>📝 Input Absensi Harian</h3>
+                    <label for="absensi-date">Tanggal:</label>
+                    <input type="date" id="absensi-date">
+                    <div id="input-absensi-container">
+                        </div>
+                    <button onclick="saveAbsensiHarian()">Simpan Absensi</button>
+                </section>
+                
+                <section id="manage-view" class="view" style="display: none;">
+                    <h3>➕ Manajemen Siswa</h3>
+                    <h4>Tambah Nama Siswa</h4>
+                    <input type="text" id="new-student-name" placeholder="Nama Lengkap Siswa Baru" style="width: 80%; padding: 10px;">
+                    <button onclick="addStudent()" style="width: 15%; background-color: var(--success-color);">Tambah</button>
+                    
+                    <h4 style="margin-top: 30px;">Daftar 36 Siswa Kelas XII-2</h4>
+                    <ul id="student-list-manage">
+                        </ul>
+                </section>
+
+                <section id="history-view" class="view" style="display: none;">
+                    <h3>📜 History Perubahan</h3>
+                    <p>Mencatat setiap kali absensi disimpan.</p>
+                    <table id="history-table">
+                        <thead>
+                            <tr>
+                                <th>Tanggal Input</th>
+                                <th>Tanggal Absen</th>
+                                <th>Nama Siswa</th>
+                                <th>Status</th>
+                                <th>Keterangan</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Data Awal
+        const INITIAL_STUDENTS = [
+            "ADAM JAY WICAKSONO", "ARSYI AYATILLA", "ARYASATYA PUTRA RAMADHANI", "AULIA FITROTUNNISA", "CHELSY PUTRY MAUDY", "DAANIYS FIRDAUSI AHLA", "DECHA AUDY PRAMYHAPSARI", "DESI DWI KUMALA SARI", "ENDAH KAMILA RAMADHANI", "FAHNEZA NUR KHUMAIRA", "FATIH FAUZIYAH RAMADHANI", "HASTOMO NEDZAR ADINATA", "HIDAYATUL LALITA SHAHAN", "IMSAKHI RAMADANI MAHAMERU", "ISLAMIYAH MUSA’ADAH", "KEVIN EZAR APRILIO", "LABIB ACHSAN AMRULLAH", "LAILA SURYANINGSIH", "LILA HAFSAH ALFRIDA", "MAULIDUN NI'AM", "MELANI WULANDARI", "MUHAMMAD EZAR ATHALLA", "MUHAMMAD MALIK FATAHILLAH", "NAJWA HANUM AGUSTYANI", "NAZWA SYAFROTUL AZZAHRA", "NENNY TRIANA", "NINDA AYU AISYAH", "NINDIA LUNA ARIANA", "NOVITA AYU SHANTIKA", "RIFTA INTAN NABILA", "RIZA ARYANI AGUSTIN", "SINTA AMALIA ZAHRO", "SURYA ALBI IRWANSYAH", "VELI FATMALIA PUTRI", "ZUNITA SHELLA AZARIA", "ZURISTYA ZAMA MAURA"
+        ];
+        
+        const PASSWORD = "sekretarisxii2"; // Proteksi Password: Ganti dengan password yang kuat
+        
+        // --- DATA STORAGE FUNCTIONS (Simulasi Database) ---
+        
+        function getStudents() {
+            let students = JSON.parse(localStorage.getItem('students'));
+            if (!students) {
+                students = INITIAL_STUDENTS.map(name => ({ name, id: name.replace(/\s/g, '_') }));
+                localStorage.setItem('students', JSON.stringify(students));
+            }
+            return students;
+        }
+
+        function getAbsensiLog() {
+            return JSON.parse(localStorage.getItem('absensiLog')) || [];
+        }
+
+        function saveAbsensiLog(log) {
+            localStorage.setItem('absensiLog', JSON.stringify(log));
+        }
+
+        function initData() {
+            // Memastikan data awal siswa sudah ada
+            getStudents(); 
+            loadInputForm();
+            loadManageList();
+            loadHistoryTable();
+            // Set bulan default rekap ke bulan ini
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            document.getElementById('rekap-month').value = `${year}-${month}`;
+            generateRecap();
+        }
+
+        // --- LOGIN & NAVIGATION ---
+
+        function handleLogin() {
+            const input = document.getElementById('password-input');
+            const message = document.getElementById('login-message');
+
+            if (input.value === PASSWORD) {
+                localStorage.setItem('isLoggedIn', 'true');
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                initData();
+            } else {
+                message.textContent = "Password salah. Akses ditolak.";
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            window.location.reload();
+        }
+
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(view => {
+                view.style.display = 'none';
+            });
+            document.getElementById(`${viewId}-view`).style.display = 'block';
+            
+            document.querySelectorAll('nav button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(`nav-${viewId}`).classList.add('active');
+
+            // Refresh data saat pindah view
+            if (viewId === 'input') loadInputForm();
+            if (viewId === 'manage') loadManageList();
+            if (viewId === 'history') loadHistoryTable();
+            if (viewId === 'dashboard') generateRecap();
+        }
+
+        // --- 1. INPUT HARIAN ---
+
+        function loadInputForm() {
+            const container = document.getElementById('input-absensi-container');
+            const students = getStudents();
+            container.innerHTML = '';
+            
+            students.forEach(student => {
+                const div = document.createElement('div');
+                div.className = 'absensi-entry';
+                div.innerHTML = `
+                    <span>${student.name}</span>
+                    <div>
+                        <select id="status-${student.id}">
+                            <option value="Hadir">Hadir</option>
+                            <option value="Izin">Izin (I)</option>
+                            <option value="Sakit">Sakit (S)</option>
+                            <option value="Alfa">Alfa (A)</option>
+                            <option value="Dispen">Dispen (D)</option>
+                        </select>
+                        <input type="text" id="keterangan-${student.id}" placeholder="Keterangan (Wajib jika I/S/D)">
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            document.getElementById('absensi-date').valueAsDate = new Date();
+        }
+
+        function saveAbsensiHarian() {
+            const dateInput = document.getElementById('absensi-date').value;
+            if (!dateInput) { alert("Pilih tanggal terlebih dahulu!"); return; }
+            
+            const students = getStudents();
+            let absensiLog = getAbsensiLog();
+            const timestamp = new Date().toLocaleString();
+            let hasNewAbsen = false;
+
+            students.forEach(student => {
+                const status = document.getElementById(`status-${student.id}`).value;
+                const keterangan = document.getElementById(`keterangan-${student.id}`).value;
+                
+                // Hanya simpan jika status TIDAK HADIR
+                if (status !== 'Hadir') {
+                    absensiLog.push({
+                        timestamp: timestamp, // History perubahan
+                        date: dateInput,
+                        name: student.name,
+                        status: status.substring(0, 1), // I, S, A, D
+                        keterangan: keterangan || '-',
+                    });
+                    hasNewAbsen = true;
+                }
+            });
+
+            if (hasNewAbsen) {
+                saveAbsensiLog(absensiLog);
+                alert("Absensi harian berhasil disimpan! (" + dateInput + ")");
+            } else {
+                 alert("Semua siswa hadir atau tidak ada perubahan yang disimpan.");
+            }
+            
+            loadInputForm(); // Refresh form
+            generateRecap(); // Refresh rekap
+        }
+
+        // --- 2. REKAP BULANAN & VISUALISASI ---
+        
+        function generateRecap() {
+            const monthYear = document.getElementById('rekap-month').value; // format YYYY-MM
+            if (!monthYear) return;
+            
+            const targetYear = parseInt(monthYear.substring(0, 4));
+            const targetMonth = parseInt(monthYear.substring(5, 7)); // 1-12
+            
+            const students = getStudents();
+            const absensiLog = getAbsensiLog();
+            
+            const rekapData = {};
+            let totalAbsenKelas = 0;
+
+            students.forEach(student => {
+                rekapData[student.name] = { I: 0, S: 0, A: 0, D: 0, Total: 0 };
+            });
+
+            absensiLog.forEach(log => {
+                const logDate = new Date(log.date);
+                const logYear = logDate.getFullYear();
+                const logMonth = logDate.getMonth() + 1; // 1-12
+
+                if (logYear === targetYear && logMonth === targetMonth) {
+                    const status = log.status;
+                    const name = log.name;
+                    if (rekapData[name]) {
+                        rekapData[name][status]++;
+                        rekapData[name].Total++;
+                        totalAbsenKelas++;
+                    }
+                }
+            });
+            
+            // Tulis Rekap ke Tabel
+            const container = document.getElementById('rekap-container');
+            let html = `<table>
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Nama Siswa</th>
+                        <th>Izin (I)</th>
+                        <th>Sakit (S)</th>
+                        <th>Alfa (A)</th>
+                        <th>Dispen (D)</th>
+                        <th>TOTAL ABSEN</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+
+            let alfaStudents = [];
+            let totalI = 0, totalS = 0, totalA = 0, totalD = 0;
+            
+            students.forEach((student, index) => {
+                const data = rekapData[student.name];
+                const isAlfaHigh = data.A >= 3 ? 'alfa-highlight' : ''; // Highlight for Alfa > 3
+
+                html += `<tr class="${isAlfaHigh}">
+                    <td>${index + 1}</td>
+                    <td>${student.name}</td>
+                    <td>${data.I}</td>
+                    <td>${data.S}</td>
+                    <td>${data.A}</td>
+                    <td>${data.D}</td>
+                    <td>${data.Total}</td>
+                </tr>`;
+                
+                totalI += data.I;
+                totalS += data.S;
+                totalA += data.A;
+                totalD += data.D;
+
+                if (data.A > 0) {
+                    alfaStudents.push({ name: student.name, count: data.A });
+                }
+            });
+            
+            html += `
+                <tr style="font-weight: bold; background-color: #f0f0f0;">
+                    <td colspan="2">TOTAL KELAS</td>
+                    <td>${totalI}</td>
+                    <td>${totalS}</td>
+                    <td>${totalA}</td>
+                    <td>${totalD}</td>
+                    <td>${totalAbsenKelas}</td>
+                </tr>
+            </tbody></table>`;
+            container.innerHTML = html;
+            
+            // Tulis Widget
+            const totalHadir = (students.length * new Date(targetYear, targetMonth, 0).getDate()) - totalAbsenKelas;
+            document.getElementById('dashboard-widgets').innerHTML = `
+                <div class="widget widget-total">
+                    <h5>TOTAL ABSEN KELAS</h5>
+                    <div class="value">${totalAbsenKelas}</div>
+                </div>
+                <div class="widget widget-alfa">
+                    <h5>TOTAL ALFA</h5>
+                    <div class="value">${totalA}</div>
+                </div>
+                <div class="widget widget-hadir">
+                    <h5>Total Hadir (Estimasi)</h5>
+                    <div class="value">${totalHadir < 0 ? 'N/A' : totalHadir}</div>
+                </div>
+            `;
+
+            // Tulis Visualisasi (Hall of Shame)
+            alfaStudents.sort((a, b) => b.count - a.count);
+            const shameList = document.getElementById('alfa-shame-list');
+            shameList.innerHTML = alfaStudents.slice(0, 5).map((s, i) => 
+                `<li style="padding: 5px; background-color: #f8d7da; border-radius: 3px; margin-bottom: 5px;">
+                    ${i + 1}. **${s.name}** (${s.count} Kali Alfa!) ${s.count >= 3 ? '🚨' : ''}
+                </li>`
+            ).join('') || '<li>Tidak ada siswa dengan Alfa bulan ini. Bagus! 👍</li>';
+
+        }
+        
+        // --- 3. MANAJEMEN SISWA ---
+        
+        function addStudent() {
+            const nameInput = document.getElementById('new-student-name');
+            const name = nameInput.value.toUpperCase().trim();
+            
+            if (name) {
+                let students = getStudents();
+                // Cek duplikasi
+                if (students.some(s => s.name === name)) {
+                    alert('Nama siswa sudah ada!');
+                    return;
+                }
+                
+                students.push({ name, id: name.replace(/\s/g, '_') });
+                localStorage.setItem('students', JSON.stringify(students));
+                nameInput.value = '';
+                alert(`Siswa ${name} berhasil ditambahkan.`);
+                loadManageList();
+                loadInputForm();
+            } else {
+                alert('Nama tidak boleh kosong.');
+            }
+        }
+        
+        function loadManageList() {
+            const list = document.getElementById('student-list-manage');
+            const students = getStudents();
+            list.innerHTML = students.map((s, i) => `<li>${i + 1}. ${s.name}</li>`).join('');
+        }
+        
+        // --- 4. HISTORY PERUBAHAN ---
+
+        function loadHistoryTable() {
+            const tbody = document.querySelector('#history-table tbody');
+            const absensiLog = getAbsensiLog();
+            
+            // Urutkan berdasarkan tanggal input terbaru
+            absensiLog.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            tbody.innerHTML = absensiLog.map(log => `
+                <tr>
+                    <td>${log.timestamp}</td>
+                    <td>${log.date}</td>
+                    <td>${log.name}</td>
+                    <td>${log.status}</td>
+                    <td>${log.keterangan}</td>
+                </tr>
+            `).join('');
+        }
+
+        // --- 5. EXPORT/CETAK SPREADSHEET ---
+
+        function exportToCSV() {
+            const table = document.querySelector('#rekap-container table');
+            if (!table) { alert("Generate rekap terlebih dahulu!"); return; }
+
+            let csv = [];
+            const rows = table.querySelectorAll("tr");
+            
+            for (let i = 0; i < rows.length; i++) {
+                const row = [], cols = rows[i].querySelectorAll("td, th");
+                
+                for (let j = 0; j < cols.length; j++) {
+                    // Membersihkan teks dan menyertakannya dalam tanda kutip untuk keamanan
+                    let data = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, "").replace(/"/g, '""');
+                    row.push('"' + data + '"');
+                }
+                csv.push(row.join(","));
+            }
+
+            // Gabungkan baris CSV
+            const csv_string = csv.join('\n');
+            const filename = 'Rekap_Absensi_' + document.getElementById('rekap-month').value + '.csv';
+
+            // Membuat link download
+            const link = document.createElement('a');
+            link.style.display = 'none';
+            link.setAttribute('target', '_blank');
+            link.setAttribute('href', 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv_string));
+            link.setAttribute('download', filename);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            alert("File CSV berhasil diunduh.");
+        }
+
+
+        // --- INIT CHECK ---
+        document.addEventListener('DOMContentLoaded', () => {
+            if (localStorage.getItem('isLoggedIn') === 'true') {
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                initData();
+            } else {
+                document.getElementById('login-page').style.display = 'block';
+                document.getElementById('main-app').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
